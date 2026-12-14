@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medicine Cards</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #f0f4f8; color: #1a202c; padding: 20px; }
+  header { text-align: center; margin-bottom: 25px; }
+  header h1 { font-size: 2.2rem; color: #2b6cb0; }
+  header p { color: #4a5568; margin-top: 5px; }
+  .controls { max-width: 1100px; margin: 0 auto 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+  #search { flex: 1; min-width: 220px; padding: 12px 16px; border: 2px solid #cbd5e0; border-radius: 10px; font-size: 16px; }
+  #filter { padding: 12px; border: 2px solid #cbd5e0; border-radius: 10px; font-size: 16px; background: white; }
+  .grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .card { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: transform 0.2s; border-top: 5px solid #2b6cb0; }
+  .card:hover { transform: translateY(-5px); }
+  .card .class { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
+  .card h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  .card .generic { color: #718096; font-size: 14px; font-style: italic; margin-bottom: 10px; }
+  .card p { font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+  .card b { color: #2d3748; }
+  .dose { background: #f7fafc; padding: 10px; border-radius: 8px; font-size: 13px; }
+  footer { text-align: center; margin-top: 30px; color: #a0aec0; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💊 Medicine Cards</h1>
+  <p>Search by name or filter by pharmacological class</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Search medicine... e.g. Amoxicillin">
+  <select id="filter">
+    <option value="all">All Classes</option>
+  </select>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>For educational purposes only — always consult a doctor or pharmacist.</footer>
+
+<script>
+const medicines = [
+  { name: "Paracetamol", generic: "Acetaminophen", class: "Analgesic / Antipyretic", use: "Pain relief and fever reduction.", dose: "500-1000 mg every 4-6h, max 4000 mg/day" },
+  { name: "Ibuprofen", generic: "Ibuprofen", class: "NSAID", use: "Pain, inflammation, fever, headache, muscle pain.", dose: "200-400 mg every 4-6h, max 1200 mg/day OTC" },
+  { name: "Amoxicillin", generic: "Amoxicillin", class: "Antibiotic - Penicillin", use: "Bacterial infections: throat, ear, urinary, chest.", dose: "250-500 mg every 8h, as prescribed" },
+  { name: "Azithromycin", generic: "Azithromycin", class: "Antibiotic - Macrolide", use: "Respiratory, skin and sexually transmitted infections.", dose: "500 mg day 1, then 250 mg for 4 days" },
+  { name: "Omeprazole", generic: "Omeprazole", class: "Proton Pump Inhibitor", use: "Acid reflux, gastritis, stomach ulcers.", dose: "20-40 mg once daily before meal" },
+  { name: "Cetirizine", generic: "Cetirizine", class: "Antihistamine", use: "Allergies, hay fever, itching, sneezing.", dose: "10 mg once daily" },
+  { name: "Metformin", generic: "Metformin", class: "Antidiabetic - Biguanide", use: "Type 2 diabetes, blood sugar control.", dose: "500-850 mg 2x daily with meals" },
+  { name: "Amlodipine", generic: "Amlodipine", class: "Calcium Channel Blocker", use: "High blood pressure and chest pain (angina).", dose: "5 mg once daily" },
+  { name: "Atorvastatin", generic: "Atorvastatin", class: "Statin - Lipid Lowering", use: "High cholesterol, prevention of heart disease.", dose: "10-40 mg once daily at night" },
+  { name: "Salbutamol", generic: "Albuterol", class: "Bronchodilator - Beta2 Agonist", use: "Asthma attack, wheezing, shortness of breath.", dose: "1-2 puffs every 4-6h as needed" },
+  { name: "Diazepam", generic: "Diazepam", class: "Benzodiazepine - Anxiolytic", use: "Anxiety, muscle spasm, seizures.", dose: "Prescription only — as directed by doctor" },
+  { name: "Fluoxetine", generic: "Fluoxetine", class: "SSRI - Antidepressant", use: "Depression, anxiety, OCD.", dose: "20 mg once daily in morning" },
+];
+
+const grid = document.getElementById('grid');
+const searchInput = document.getElementById('search');
+const filterSelect = document.getElementById('filter');
+
+// Fill filter dropdown automatically
+const classes = [...new Set(medicines.map(m => m.class))].sort();
+classes.forEach(c => {
+  const opt = document.createElement('option');
+  opt.value = c; opt.textContent = c;
+  filterSelect.appendChild(opt);
+});
+
+function render() {
+  const q = searchInput.value.toLowerCase();
+  const f = filterSelect.value;
+  grid.innerHTML = '';
+  medicines.filter(m => {
+    const matchesSearch = m.name.toLowerCase().includes(q) || m.class.toLowerCase().includes(q) || m.use.toLowerCase().includes(q);
+    const matchesFilter = f === 'all' || m.class === f;
+    return matchesSearch && matchesFilter;
+  }).forEach(m => {
+    grid.innerHTML += `
+      <div class="card">
+        <span class="class">${m.class}</span>
+        <h2>${m.name}</h2>
+        <div class="generic">${m.generic}</div>
+        <p><b>Use:</b> ${m.use}</p>
+        <div class="dose"><b>Typical Dose:</b><br>${m.dose}</div>
+      </div>`;
+  });
+  if (grid.innerHTML === '') grid.innerHTML = '<p>No medicines found.</p>';
+}
+
+searchInput.addEventListener('input', render);
+filterSelect.addEventListener('change', render);
+render();
+</script>
+</body>
+</html>
