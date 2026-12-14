@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medicamente - Clase Farmacologice</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #f0f4f8; color: #1a202c; padding: 20px; }
+  header { text-align: center; margin-bottom: 22px; }
+  header h1 { font-size: 2.1rem; color: #2b6cb0; }
+  header p { color: #4a5568; margin-top: 6px; }
+  .controls { max-width: 1150px; margin: 0 auto 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  #cautare { flex: 1; min-width: 220px; padding: 12px 16px; border: 2px solid #cbd5e0; border-radius: 10px; font-size: 16px; }
+  #filtru { padding: 12px; border: 2px solid #cbd5e0; border-radius: 10px; font-size: 16px; background: white; }
+  #contor { max-width: 1150px; margin: 0 auto 14px; color: #4a5568; font-size: 14px; }
+  .grid { max-width: 1150px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+  .card { background: white; border-radius: 14px; padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 5px solid #2b6cb0; transition: transform .2s; }
+  .card:hover { transform: translateY(-4px); }
+  .card h2 { font-size: 1.25rem; margin-bottom: 10px; }
+  .clasa { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 6px 10px; border-radius: 20px; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+  .grupa { display: block; margin-top: 10px; color: #718096; font-size: 12px; text-transform: uppercase; font-weight: 700; letter-spacing: .5px; }
+  footer { text-align: center; margin-top: 30px; color: #a0aec0; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💊 Medicamente</h1>
+  <p>Caută după nume sau filtrează după grupă farmacologică</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="cautare" placeholder="Caută medicament... ex: Propranolol">
+  <select id="filtru"><option value="toate">Toate grupele</option></select>
+</div>
+<div id="contor"></div>
+<div class="grid" id="grid"></div>
+<footer>Doar în scop educațional — consultă medicul sau farmacistul.</footer>
+
+<script>
+const medicamente = [
+  // SISTEM ADRENERGIC
+  {n:"Adrenalina", c:"Agonist adrenergic α + β, catecolamină", g:"Sistem adrenergic"},
+  {n:"Amfetamina", c:"Simpatomimetic indirect, stimulent central", g:"Sistem adrenergic"},
+  {n:"Atenolol", c:"Beta-blocant β1 selectiv", g:"Sistem adrenergic"},
+  {n:"Betaxolol", c:"Beta-blocant β1 selectiv", g:"Sistem adrenergic"},
+  {n:"Bisoprolol", c:"Beta-blocant β1 selectiv", g:"Sistem adrenergic"},
+  {n:"Carvedilol", c:"Beta-blocant neselectiv + alfa-blocant", g:"Sistem adrenergic"},
+  {n:"Clonidina", c:"Agonist α2 central", g:"Sistem adrenergic"},
+  {n:"Cocaina", c:"Simpatomimetic indirect, anestezic local", g:"Sistem adrenergic"},
+  {n:"DH-ergotoxina", c:"Alcaloid de ergot, blocant α-adrenergic", g:"Sistem adrenergic"},
+  {n:"Dopamina", c:"Agonist dopaminergic și adrenergic", g:"Sistem adrenergic"},
+  {n:"Doxazosin", c:"Alfa-blocant α1 selectiv", g:"Sistem adrenergic"},
+  {n:"Efedrina", c:"Simpatomimetic mixt, direct + indirect", g:"Sistem adrenergic"},
+  {n:"Ergometrina", c:"Alcaloid de ergot, agonist serotoninergic, oxitocic", g:"Sistem adrenergic"},
+  {n:"Fenilefrina", c:"Agonist α1 selectiv", g:"Sistem adrenergic"},
+  {n:"Fenoterol", c:"Agonist β2 selectiv, acțiune scurtă", g:"Sistem adrenergic"},
+  {n:"Formoterol", c:"Agonist β2 selectiv, acțiune lungă", g:"Sistem adrenergic"},
+  {n:"Izoprenalina", c:"Agonist β neselectiv", g:"Sistem adrenergic"},
+  {n:"Indacaterol", c:"Agonist β2 selectiv, acțiune ultra-lungă", g:"Sistem adrenergic"},
+  {n:"Metil-DOPA", c:"Agonist α2 central, pro-medicament", g:"Sistem adrenergic"},
+  {n:"Metoprolol", c:"Beta-blocant β1 selectiv", g:"Sistem adrenergic"},
+  {n:"Moxonidina", c:"Agonist receptori imidazolinici I1 + α2", g:"Sistem adrenergic"},
+  {n:"Nafazolina", c:"Agonist α1 / α2, decongestionant", g:"Sistem adrenergic"},
+  {n:"Nebivolol", c:"Beta-blocant β1 selectiv + vasodilatator (NO)", g:"Sistem adrenergic"},
+  {n:"Nicergolina", c:"Alcaloid de ergot, blocant α + vasodilatator", g:"Sistem adrenergic"},
+  {n:"Noradrenalina", c:"Agonist α + β1, catecolamină", g:"Sistem adrenergic"},
+  {n:"Propranolol", c:"Beta-blocant neselectiv", g:"Sistem adrenergic"},
+  {n:"Pseudoefedrina", c:"Simpatomimetic mixt, decongestionant", g:"Sistem adrenergic"},
+  {n:"Rilmenidina", c:"Agonist receptori imidazolinici I1", g:"Sistem adrenergic"},
+  {n:"Salbutamol", c:"Agonist β2 selectiv, acțiune scurtă", g:"Sistem adrenergic"},
+  {n:"Salmeterol", c:"Agonist β2 selectiv, acțiune lungă", g:"Sistem adrenergic"},
+  {n:"Tamsulosin", c:"Alfa-blocant α1A selectiv", g:"Sistem adrenergic"},
+  {n:"Tetrizolina", c:"Agonist α1, decongestionant", g:"Sistem adrenergic"},
+  {n:"Timolol", c:"Beta-blocant neselectiv", g:"Sistem adrenergic"},
+  {n:"Tiramina", c:"Simpatomimetic indirect", g:"Sistem adrenergic"},
+  {n:"Tramazolina", c:"Agonist α1 / α2, decongestionant", g:"Sistem adrenergic"},
+  {n:"Vilanterol", c:"Agonist β2 selectiv, acțiune ultra-lungă", g:"Sistem adrenergic"},
+  {n:"Xilometazolina", c:"Agonist α1 / α2, decongestionant", g:"Sistem adrenergic"},
+
+  // SISTEM COLINERGIC
+  {n:"Acetilcolina", c:"Agonist colinergic direct, muscarinic + nicotinic", g:"Sistem colinergic"},
+  {n:"Atropina", c:"Antagonist muscarinic neselectiv", g:"Sistem colinergic"},
+  {n:"Butilscopolamina", c:"Anticolinergic muscarinic, antispastic", g:"Sistem colinergic"},
+  {n:"Donepezil", c:"Inhibitor de acetilcolinesterază", g:"Sistem colinergic"},
+  {n:"Fenpipramida", c:"Anticolinergic, antispastic", g:"Sistem colinergic"},
+  {n:"Galantamina", c:"Inhibitor de acetilcolinesterază + modulator nicotinic", g:"Sistem colinergic"},
+  {n:"Glicopironiu", c:"Antagonist muscarinic", g:"Sistem colinergic"},
+  {n:"Ipratropiu", c:"Antagonist muscarinic", g:"Sistem colinergic"},
+  {n:"Neostigmina", c:"Inhibitor de acetilcolinesterază, reversibil", g:"Sistem colinergic"},
+  {n:"Otiloniu", c:"Antispastic, blocant canale de Ca + antimuscarinic", g:"Sistem colinergic"},
+  {n:"Oxibutinina", c:"Antagonist muscarinic", g:"Sistem colinergic"},
+  {n:"Paraoxonul", c:"Inhibitor organofosforic de acetilcolinesterază, ireversibil", g:"Sistem colinergic"},
+  {n:"Pilocarpina", c:"Agonist muscarinic direct", g:"Sistem colinergic"},
+  {n:"Piridostigmina", c:"Inhibitor de acetilcolinesterază", g:"Sistem colinergic"},
+  {n:"Rivastigmina", c:"Inhibitor de acetilcolinesterază + butirilcolinesterază", g:"Sistem colinergic"},
+  {n:"Solifenacina", c:"Antagonist muscarinic M3 selectiv", g:"Sistem colinergic"},
+  {n:"Tiotropiu", c:"Antagonist muscarinic, acțiune lungă", g:"Sistem colinergic"},
+  {n:"Tolterodina", c:"Antagonist muscarinic", g:"Sistem colinergic"},
+  {n:"Toxina botulinică", c:"Blocant neuromuscular, inhibă eliberarea acetilcolinei", g:"Sistem colinergic"},
+  {n:"Trihexifenidil", c:"Antagonist muscarinic central", g:"Sistem colinergic"},
+  {n:"Tropicamida", c:"Antagonist muscarinic, midriatic", g:"Sistem colinergic"},
+  {n:"Trospiu", c:"Antagonist muscarinic", g:"Sistem colinergic"},
+
+  // ANTIPARKINSONIENE
+  {n:"Levodopa", c:"Precursor al dopaminei", g:"Antiparkinsoniene"},
+  {n:"Carbidopa", c:"Inhibitor de decarboxilază periferică", g:"Antiparkinsoniene"},
+  {n:"Benserazida", c:"Inhibitor de decarboxilază periferică", g:"Antiparkinsoniene"},
+  {n:"Ropinirol", c:"Agonist dopaminergic D2 / D3", g:"Antiparkinsoniene"},
+  {n:"Pramipexol", c:"Agonist dopaminergic D2 / D3", g:"Antiparkinsoniene"},
+  {n:"Rotigotina", c:"Agonist dopaminergic", g:"Antiparkinsoniene"},
+  {n:"Piribedil", c:"Agonist dopaminergic D2 / D3 + antagonist α2", g:"Antiparkinsoniene"},
+  {n:"Apomorfina", c:"Agonist dopaminergic D1 / D2", g:"Antiparkinsoniene"},
+  {n:"Selegilina", c:"Inhibitor MAO-B", g:"Antiparkinsoniene"},
+  {n:"Rasagilina", c:"Inhibitor MAO-B", g:"Antiparkinsoniene"},
+  {n:"Safinamida", c:"Inhibitor MAO-B + blocant canale de Na", g:"Antiparkinsoniene"},
+  {n:"Tolcapon", c:"Inhibitor COMT", g:"Antiparkinsoniene"},
+  {n:"Entacapon", c:"Inhibitor COMT", g:"Antiparkinsoniene"},
+  {n:"Amantadina", c:"Antagonist NMDA + stimulează eliberarea dopaminei", g:"Antiparkinsoniene"},
+
+  // ANTIPSIHOTICE
+  {n:"Amisulprid", c:"Antipsihotic atipic, antagonist D2 / D3", g:"Antipsihotice"},
+  {n:"Aripiprazol", c:"Antipsihotic atipic, agonist parțial D2 / 5-HT1A", g:"Antipsihotice"},
+  {n:"Asenapina", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Clozapina", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Droperidol", c:"Antipsihotic tipic, antagonist D2", g:"Antipsihotice"},
+  {n:"Flupentixol", c:"Antipsihotic tipic, tioxanten", g:"Antipsihotice"},
+  {n:"Haloperidol", c:"Antipsihotic tipic, butirofenonă", g:"Antipsihotice"},
+  {n:"Levomepromazina", c:"Antipsihotic tipic, fenotiazină", g:"Antipsihotice"},
+  {n:"Loxapina", c:"Antipsihotic tipic / atipic", g:"Antipsihotice"},
+  {n:"Lurasidona", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Olanzapina", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Paliperidona", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Proclorperazina", c:"Antipsihotic tipic, fenotiazină", g:"Antipsihotice"},
+  {n:"Risperidona", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Sulpirid", c:"Antipsihotic atipic, benzamidă", g:"Antipsihotice"},
+  {n:"Sertindol", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Quetiapina", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Ziprasidona", c:"Antipsihotic atipic", g:"Antipsihotice"},
+  {n:"Zuclopentixol", c:"Antipsihotic tipic, tioxanten", g:"Antipsihotice"},
+
+  // ANTIEPILEPTICE
+  {n:"Acid valproic", c:"Antiepileptic, blocant canale de Na + crește GABA", g:"Antiepileptice"},
+  {n:"Clonazepam", c:"Benzodiazepină, antiepileptic", g:"Antiepileptice"},
+  {n:"Carbamazepină", c:"Antiepileptic, blocant canale de Na", g:"Antiepileptice"},
+  {n:"Diazepam", c:"Benzodiazepină, antiepileptic / anxiolitic", g:"Antiepileptice"},
+  {n:"Etosuximidă", c:"Antiepileptic, blocant canale de Ca tip T", g:"Antiepileptice"},
+  {n:"Fenobarbital", c:"Barbituric, antiepileptic", g:"Antiepileptice"},
+  {n:"Fenitoină", c:"Antiepileptic, blocant canale de Na", g:"Antiepileptice"},
+  {n:"Gabapentină", c:"Antiepileptic, ligand α2δ al canalelor de Ca", g:"Antiepileptice"},
+  {n:"Lamotrigină", c:"Antiepileptic, blocant canale de Na", g:"Antiepileptice"},
+  {n:"Levetiracetam", c:"Antiepileptic, ligand SV2A", g:"Antiepileptice"},
+  {n:"Oxcarbazepină", c:"Antiepileptic, blocant canale de Na", g:"Antiepileptice"},
+  {n:"Pregabalin", c:"Antiepileptic, ligand α2δ al canalelor de Ca", g:"Antiepileptice"},
+  {n:"Rufinamidă", c:"Antiepileptic, blocant canale de Na", g:"Antiepileptice"},
+  {n:"Topiramat", c:"Antiepileptic, mecanism multiplu", g:"Antiepileptice"},
+  {n:"Trimetadiona", c:"Antiepileptic, blocant canale de Ca tip T", g:"Antiepileptice"},
+
+  // ANXIOLITICE ȘI HIPNOTICE
+  {n:"Alprazolam", c:"Benzodiazepină, anxiolitic", g:"Anxiolitice și hipnotice"},
+  {n:"Amobarbital", c:"Barbituric, hipnotic", g:"Anxiolitice și hipnotice"},
+  {n:"Bromazepam", c:"Benzodiazepină, anxiolitic", g:"Anxiolitice și hipnotice"},
+  {n:"Buspirona", c:"Anxiolitic, agonist 5-HT1A", g:"Anxiolitice și hipnotice"},
+  {n:"Lorazepam", c:"Benzodiazepină, anxiolitic", g:"Anxiolitice și hipnotice"},
+  {n:"Midazolam", c:"Benzodiazepină, hipnotic / sedativ", g:"Anxiolitice și hipnotice"},
+  {n:"Medazepam", c:"Benzodiazepină, anxiolitic", g:"Anxiolitice și hipnotice"},
+  {n:"Nitrazepam", c:"Benzodiazepină, hipnotic", g:"Anxiolitice și hipnotice"},
+  {n:"Tiopental", c:"Barbituric, anestezic", g:"Anxiolitice și hipnotice"},
+  {n:"Zolpidem", c:"Hipnotic non-benzodiazepinic, agonist GABA-A", g:"Anxiolitice și hipnotice"},
+  {n:"Zopiclona", c:"Hipnotic non-benzodiazepinic, agonist GABA-A", g:"Anxiolitice și hipnotice"},
+
+  // ANTIDEPRESIVE
+  {n:"Desipramina", c:"Antidepresiv triciclic, inhibitor recaptare noradrenalină", g:"Antidepresive"},
+  {n:"Clomipramina", c:"Antidepresiv triciclic", g:"Antidepresive"},
+  {n:"Trimipramina", c:"Antidepresiv triciclic", g:"Antidepresive"},
+  {n:"Amitriptilina", c:"Antidepresiv triciclic", g:"Antidepresive"},
+  {n:"Nortriptilina", c:"Antidepresiv triciclic", g:"Antidepresive"},
+  {n:"Doxepina", c:"Antidepresiv triciclic", g:"Antidepresive"},
+  {n:"Fluoxetina", c:"ISRS - inhibitor selectiv recaptare serotonină", g:"Antidepresive"},
+  {n:"Paroxetina", c:"ISRS", g:"Antidepresive"},
+  {n:"Sertralina", c:"ISRS", g:"Antidepresive"},
+  {n:"Fluvoxamina", c:"ISRS", g:"Antidepresive"},
+  {n:"Citalopram", c:"ISRS", g:"Antidepresive"},
+  {n:"Escitalopram", c:"ISRS", g:"Antidepresive"},
+  {n:"Venlafaxina", c:"IRSN - inhibitor recaptare serotonină + noradrenalină", g:"Antidepresive"},
+  {n:"Desvenlafaxina", c:"IRSN", g:"Antidepresive"},
+  {n:"Duloxetina", c:"IRSN", g:"Antidepresive"},
+  {n:"Milnacipran", c:"IRSN", g:"Antidepresive"},
+  {n:"Reboxetina", c:"Inhibitor selectiv recaptare noradrenalină", g:"Antidepresive"},
+  {n:"Maprotilina", c:"Antidepresiv tetraciclic", g:"Antidepresive"},
+  {n:"Moclobemid", c:"IMAO-A reversibil", g:"Antidepresive"},
+  {n:"Mirtazapina", c:"Antidepresiv tetraciclic, antagonist α2 / 5-HT", g:"Antidepresive"},
+  {n:"Mianserina", c:"Antidepresiv tetraciclic", g:"Antidepresive"},
+  {n:"Trazodona", c:"Antagonist 5-HT2 + inhibitor recaptare serotonină", g:"Antidepresive"},
+  {n:"Nefazodona", c:"Antagonist 5-HT2 + inhibitor recaptare serotonină", g:"Antidepresive"},
+  {n:"Tianeptina", c:"Antidepresiv atipic, modulator glutamat", g:"Antidepresive"},
+  {n:"Bupropiona", c:"Inhibitor recaptare noradrenalină + dopamină", g:"Antidepresive"},
+  {n:"Agomelatina", c:"Agonist melatoninergic MT1 / MT2 + antagonist 5-HT2C", g:"Antidepresive"},
+  {n:"Imipramina", c:"Antidepresiv triciclic", g:"Antidepresive"},
+
+  // ANTIHISTAMINICE
+  {n:"Bilastina", c:"Antihistaminic H1, generația a 2-a", g:"Antihistaminice"},
+  {n:"Cetirizina", c:"Antihistaminic H1, generația a 2-a", g:"Antihistaminice"},
+  {n:"Cinarizina", c:"Antihistaminic H1 + blocant canale de Ca", g:"Antihistaminice"},
+  {n:"Ciproheptadina", c:"Antihistaminic H1 + antiserotoninergic", g:"Antihistaminice"},
+  {n:"Clorfeniramina", c:"Antihistaminic H1, generația 1", g:"Antihistaminice"},
+  {n:"Desloratadina", c:"Antihistaminic H1, generația a 2-a", g:"Antihistaminice"},
+  {n:"Dimetinden", c:"Antihistaminic H1, generația 1", g:"Antihistaminice"},
+  {n:"Fexofenadina", c:"Antihistaminic H1, generația a 2-a", g:"Antihistaminice"},
+  {n:"Ketotifen", c:"Antihistaminic H1 + stabilizator de mastocite", g:"Antihistaminice"},
+  {n:"Levocetirizina", c:"Antihistaminic H1, generația a 2-a", g:"Antihistaminice"},
+  {n:"Loratadina", c:"Antihistaminic H1, generația a 2-a", g:"Antihistaminice"},
+  {n:"Meclozina", c:"Antihistaminic H1, generația 1, antivertiginos", g:"Antihistaminice"},
+  {n:"Olopatadina", c:"Antihistaminic H1 + stabilizator de mastocite", g:"Antihistaminice"},
+  {n:"Prometazina", c:"Antihistaminic H1, generația 1, fenotiazină", g:"Antihistaminice"},
+  {n:"Rupatadina", c:"Antihistaminic H1, generația a 2-a + antagonist PAF", g:"Antihistaminice"},
+
+  // AINS
+  {n:"Aceclofenac", c:"AINS", g:"AINS"},
+  {n:"Acid acetilsalicilic", c:"AINS + antiagregant plachetar", g:"AINS"},
+  {n:"Acid mefenamic", c:"AINS", g:"AINS"},
+  {n:"Celecoxib", c:"AINS, inhibitor selectiv COX-2", g:"AINS"},
+  {n:"Dexketoprofen", c:"AINS", g:"AINS"},
+  {n:"Diclofenac", c:"AINS", g:"AINS"},
+  {n:"Etoricoxib", c:"AINS, inhibitor selectiv COX-2", g:"AINS"},
+  {n:"Fenilbutazona", c:"AINS", g:"AINS"},
+  {n:"Flurbiprofen", c:"AINS", g:"AINS"},
+  {n:"Ibuprofen", c:"AINS", g:"AINS"},
+  {n:"Indometacin", c:"AINS", g:"AINS"},
+  {n:"Ketoprofen", c:"AINS", g:"AINS"},
+  {n:"Ketorolac", c:"AINS", g:"AINS"},
+  {n:"Lornoxicam", c:"AINS", g:"AINS"},
+  {n:"Meloxicam", c:"AINS, inhibitor preferențial COX-2", g:"AINS"},
+  {n:"Naproxen", c:"AINS", g:"AINS"},
+  {n:"Nimesulid", c:"AINS, inhibitor COX-2", g:"AINS"},
+  {n:"Piroxicam", c:"AINS", g:"AINS"},
+  {n:"Tenoxicam", c:"AINS", g:"AINS"},
+];
+
+const grid = document.getElementById('grid');
+const cautare = document.getElementById('cautare');
+const filtru = document.getElementById('filtru');
+const contor = document.getElementById('contor');
+
+const grupe = [...new Set(medicamente.map(m => m.g))];
+grupe.forEach(g => {
+  const opt = document.createElement('option');
+  opt.value = g; opt.textContent = g;
+  filtru.appendChild(opt);
+});
+
+function afiseaza() {
+  const q = cautare.value.toLowerCase();
+  const f = filtru.value;
+  const filtrate = medicamente.filter(m => {
+    const potrivesteCautare = m.n.toLowerCase().includes(q) || m.c.toLowerCase().includes(q);
+    const potrivesteFiltru = f === 'toate' || m.g === f;
+    return potrivesteCautare && potrivesteFiltru;
+  });
+  contor.textContent = `Afișate: ${filtrate.length} din ${medicamente.length} medicamente`;
+  grid.innerHTML = filtrate.map(m => `
+    <div class="card">
+      <h2>${m.n}</h2>
+      <span class="clasa">${m.c}</span>
+      <span class="grupa">${m.g}</span>
+    </div>`).join('');
+  if (!filtrate.length) grid.innerHTML = '<p>Nu s-a găsit niciun medicament.</p>';
+}
+cautare.addEventListener('input', afiseaza);
+filtru.addEventListener('change', afiseaza);
+afiseaza();
+</script>
+</body>
+</html>
